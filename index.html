@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>走到時有車嗎？｜YouBike 借還站助手（臺北市）</title>
+<meta name="description" content="輸入起點和終點，估計走到時有車、騎到時有位的機率，推薦借車站與還車站。資料來自臺北市與交通部的政府開放資料。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%23167a46%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map" aria-label="地圖"></div>
+
+<div class="top">
+  <div class="od">
+    <div class="field">
+      <i class="dot-o" aria-hidden="true"></i>
+      <input id="in-o" type="text" autocomplete="off" placeholder="從哪裡出發（站名）" aria-label="起點">
+      <button class="loc" id="btn-loc" type="button" title="使用我現在的位置" aria-label="使用我現在的位置">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+    <div class="field">
+      <i class="dot-d" aria-hidden="true"></i>
+      <input id="in-d" type="text" autocomplete="off" placeholder="要去哪裡（站名）" aria-label="終點">
+      <button class="swap" id="btn-swap" type="button" title="起點終點對調" aria-label="起點終點對調">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <ul class="sug" id="sug" role="listbox" hidden></ul>
+  </div>
+</div>
+
+<section class="sheet" id="sheet" aria-live="polite">
+  <button class="grab" id="grab" type="button" aria-label="展開或收合"><span></span></button>
+  <div class="clock">
+    <div>
+      <div class="t" id="clk">--:--</div>
+      <div class="mode" id="mode">載入中…</div>
+    </div>
+    <div class="clock-r">
+      <button type="button" class="seg" id="btn-now" hidden>回到現在</button>
+      <div class="days" role="group" aria-label="日期類型">
+        <button type="button" data-day="weekday" class="on">平日</button><button type="button" data-day="holiday">假日</button>
+      </div>
+    </div>
+  </div>
+  <div class="dial">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <input id="rng" type="range" min="0" max="1425" step="15" value="1080" aria-label="出發時間（拖動看一整天）">
+    <div class="hrs" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+  </div>
+  <p class="dial-note">柱子越高代表那個時段最快的走法越慢；紅色代表沒有走法達到把握門檻。</p>
+
+  <div id="result">
+    <p class="rec" id="rec"></p>
+    <p class="facts" id="facts"></p>
+    <details class="basis" id="basis"><summary>這個機率怎麼來的</summary><div id="basis-body"></div></details>
+    <div class="alts" id="alts"></div>
+  </div>
+
+  <details class="cond">
+    <summary>條件：最遠步行 <b id="c-walk">400 公尺</b>・至少 <b id="c-thr">80%</b> 把握</summary>
+    <div class="opt-row"><span>最遠步行</span><div class="segs" data-k="walk"><button data-v="300">300 m</button><button data-v="400" class="on">400 m</button><button data-v="600">600 m</button><button data-v="800">800 m</button></div></div>
+    <div class="opt-row"><span>把握門檻</span><div class="segs" data-k="thr"><button data-v="0.7">70%</button><button data-v="0.8" class="on">80%</button><button data-v="0.9">90%</button></div></div>
+  </details>
+
+  <div class="key"><span><i style="background:var(--hi)"></i>走到時 ≥ 門檻</span><span><i style="background:var(--mid)"></i>50% 到門檻</span><span><i style="background:var(--lo)"></i>&lt; 50%</span><span><i class="ring"></i>還車站</span></div>
+
+  <p class="links"><button type="button" class="linkbtn" id="btn-about">怎麼算的？跟官方 APP 差在哪？</button></p>
+  <p class="foot">非官方工具，與 YouBike 公司無關。資料：臺北市政府交通局 YouBike 2.0 即時資訊、交通部 TDX 公共自行車歷史資料。機率是估計，不是保證。</p>
+</section>
+
+<dialog id="about">
+  <form method="dialog"><button class="close" aria-label="關閉">×</button></form>
+  <h2>怎麼算的</h2>
+  <p>官方 YouBike APP 告訴你某一站「現在」有幾台車。這裡回答的是你「走到時」還有車、騎到時還有位的機率，並一次比較起點和終點附近所有的借車站與還車站。</p>
+  <p><b>選時間出發：</b>看同一站、同樣是平日（或假日）、前後 30 分鐘的歷史快照裡，有車的比例。</p>
+  <p><b>現在出發：</b>先抓臺北市即時車數，再看歷史上同一時段、起始車數相近的情況下，幾分鐘後還有車的比例。</p>
+  <p>樣本少的時候，機率會往該站全天的平均靠攏，避免一兩筆資料就算出 0% 或 100%。每組借還站的期望時間＝步行＋騎乘＋步行，再加上撲空時改走去隔壁站的時間乘上撲空機率；先挑兩端都達到門檻的，再依期望時間排序。</p>
+  <h2>準不準</h2>
+  <p id="about-bt">用 29 天的資料回測：只看現在車數就去，80% 門檻下被推薦卻撲空的比例是 1.78%；用這個工具是 0.94%，大約減半。剩 3 台以下的站，從 8.36% 降到 3.95%。</p>
+  <h2>限制</h2>
+  <p>歷史資料只有 4 週、只含臺北市；距離是直線乘 1.3 估的；同行多人、連假、颱風、大型活動都沒有特別處理。</p>
+  <p class="foot" id="about-meta"></p>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

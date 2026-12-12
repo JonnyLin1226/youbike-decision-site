@@ -1,0 +1,56 @@
+{
+ "generated": "2026-12-11 13:42",
+ "params": {
+  "window_min": 30,
+  "prior_strength": 4.0,
+  "similarity_scale": 3.0,
+  "k": 1
+ },
+ "period": [
+  "2026-11-12 00:05:00",
+  "2026-12-10 23:00:00"
+ ],
+ "days_by_type": {
+  "weekday": 21,
+  "holiday": 8
+ },
+ "stations": 1816,
+ "clean_rows": 14029433,
+ "raw_rows": 15027001,
+ "holidays": [
+  "2026-12-25",
+  "2027-01-01"
+ ],
+ "layout": {
+  "events": [
+   "rent",
+   "return"
+  ],
+  "daytypes": [
+   "weekday",
+   "holiday"
+  ],
+  "slot_min": 15,
+  "n_slots": 96,
+  "bin_min": 30,
+  "n_bins": 48,
+  "horizons": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30
+  ],
+  "c_max": 7,
+  "p_at_bytes": 384,
+  "bytes_per_station": 9600,
+  "scale": 255
+ },
+ "backtest": {
+  "brier_best": 0.02288455386127709,
+  "brier_naive": 0.033502791899324945,
+  "n_samples": 11999,
+  "test_days": 8
+ }
+}
