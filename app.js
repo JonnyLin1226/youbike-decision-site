@@ -55,9 +55,9 @@ function pAfter(id, ev, di, nowMin, h, c) {
 }
 
 /* ---------- 即時車數 ---------- */
-async function fetchLive(force) {
+async function fetchLive(force, retry = 1) {
   if (!force && S.live && Date.now() - S.liveAt < LIVE_TTL) return S.live;
-  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 9000);
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);   // 檔案約 1 MB，慢的網路要多等
   try {
     const r = await fetch(LIVE_URL, { signal: ctl.signal, cache: "no-store" });
     const rows = await r.json();
@@ -69,6 +69,8 @@ async function fetchLive(force) {
     }
     S.live = m; S.liveAt = Date.now(); S.liveFail = false; S.liveStamp = latest.slice(11, 16);
   } catch {
+    clearTimeout(timer);
+    if (retry > 0) { await new Promise(r => setTimeout(r, 1500)); return fetchLive(true, retry - 1); }
     S.liveFail = true;
   } finally { clearTimeout(timer); }
   return S.live;

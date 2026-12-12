@@ -31,9 +31,9 @@ button{font:inherit;color:inherit}
 .clock .t{font-size:36px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.05}
 .clock .mode{font-size:14px;color:var(--body);margin-top:2px}
 .clock .mode b{color:var(--hi);font-weight:700}
-.clock-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.clock-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
 .days{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.days button,.segs button,.seg{min-height:36px;padding:0 12px;border:0;background:#fff;cursor:pointer;font-size:14px;color:var(--body)}
+.days button,.segs button,.seg{min-height:36px;padding:0 12px;white-space:nowrap;border:0;background:#fff;cursor:pointer;font-size:14px;color:var(--body)}
 .days button+button,.segs button+button{border-left:1px solid var(--line)}
 .days button.on,.segs button.on{background:var(--ink);color:#fff}
 .seg{border:1px solid var(--line);border-radius:10px;min-height:36px}
